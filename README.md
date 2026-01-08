@@ -10,6 +10,7 @@ The sensors route captured data via an [Arduino R4 WiFi](https://store-usa.ardui
 
 ### Start Here
 * [Setup](/Documentation/Setup.md)
+* [API](/Documentation/API.md)
 
 ### Other Documentation
 * [IP Address Reservation Instructions](/Documentation/IP%20Address%20Reservation%20Instructions.md)
