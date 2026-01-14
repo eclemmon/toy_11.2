@@ -27,9 +27,21 @@
                             "modernui": 1
                         },
                         "classnamespace": "box",
-                        "rect": [ 1007.0, 516.0, 1360.0, 755.0 ],
+                        "rect": [ 1003.0, 356.0, 1002.0, 755.0 ],
                         "visible": 1,
                         "boxes": [
+                            {
+                                "box": {
+                                    "id": "obj-30",
+                                    "linecount": 13,
+                                    "maxclass": "message",
+                                    "numinlets": 2,
+                                    "numoutlets": 1,
+                                    "outlettype": [ "" ],
+                                    "patching_rect": [ 270.0, 623.0, 50.0, 183.0 ],
+                                    "text": "13.99522 0. 0.080539 88.22 175.03 4.237717 -0.035119 7.668905"
+                                }
+                            },
                             {
                                 "box": {
                                     "id": "obj-74",
@@ -1509,7 +1521,15 @@
                             },
                             {
                                 "patchline": {
+                                    "destination": [ "obj-30", 1 ],
+                                    "order": 1,
+                                    "source": [ "obj-6", 0 ]
+                                }
+                            },
+                            {
+                                "patchline": {
                                     "destination": [ "obj-59", 0 ],
+                                    "order": 0,
                                     "source": [ "obj-6", 0 ]
                                 }
                             },
@@ -10598,7 +10618,8 @@
                             "modernui": 1
                         },
                         "classnamespace": "box",
-                        "rect": [ 1007.0, 516.0, 1360.0, 755.0 ],
+                        "rect": [ 613.0, 528.0, 1002.0, 755.0 ],
+                        "visible": 1,
                         "boxes": [
                             {
                                 "box": {
