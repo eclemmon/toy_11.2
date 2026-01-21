@@ -110,6 +110,8 @@ void setup() {
   DEV_I2C.begin();
   Serial.begin(115200);
   DEV_I2C.setClock(400000);
+  DEV_I2C.setWireTimeout(3000, true);
+
 
   while (!Serial) {
     delay(20); // wait for serial port to connect. Needed for native USB port only
