@@ -1253,7 +1253,6 @@
                     "numoutlets": 1,
                     "outlettype": [ "" ],
                     "patching_rect": [ 3430.251896381378, 3331.0922384262085, 45.0, 22.0 ],
-                    "presentation_linecount": 2,
                     "text": "12 127"
                 }
             },
@@ -1265,7 +1264,6 @@
                     "numoutlets": 1,
                     "outlettype": [ "" ],
                     "patching_rect": [ 3369.7476983070374, 3331.0922384262085, 44.0, 22.0 ],
-                    "presentation_linecount": 2,
                     "text": "11 127"
                 }
             },
@@ -1299,7 +1297,6 @@
                     "numoutlets": 1,
                     "outlettype": [ "" ],
                     "patching_rect": [ 3053.7813305854797, 3331.0922384262085, 45.0, 22.0 ],
-                    "presentation_linecount": 2,
                     "text": "10 127"
                 }
             },
