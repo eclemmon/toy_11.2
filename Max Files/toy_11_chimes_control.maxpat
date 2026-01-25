@@ -9,8 +9,33 @@
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 2640.0, 411.0, 1516.0, 780.0 ],
+        "rect": [ 3820.0, 455.0, 1516.0, 780.0 ],
         "boxes": [
+            {
+                "box": {
+                    "id": "obj-11",
+                    "maxclass": "button",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [ "bang" ],
+                    "parameter_enable": 0,
+                    "patching_rect": [ 47.0, 146.0, 24.0, 24.0 ]
+                }
+            },
+            {
+                "box": {
+                    "annotation": "loadbang",
+                    "comment": "loadbang",
+                    "hint": "loadbang",
+                    "id": "obj-1",
+                    "index": 0,
+                    "maxclass": "inlet",
+                    "numinlets": 0,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "patching_rect": [ 92.0, 60.227642238140106, 30.0, 30.0 ]
+                }
+            },
             {
                 "box": {
                     "id": "obj-60",
@@ -231,9 +256,9 @@
             },
             {
                 "box": {
-                    "annotation": "player# off bang",
+                    "annotation": "p#-tof1-off-b inlet",
                     "comment": "p#-tof1-off-b inlet",
-                    "hint": "player# off bang",
+                    "hint": "p#-tof1-off-b inlet",
                     "id": "obj-4",
                     "index": 0,
                     "maxclass": "inlet",
@@ -446,6 +471,27 @@
         "lines": [
             {
                 "patchline": {
+                    "destination": [ "obj-11", 0 ],
+                    "order": 2,
+                    "source": [ "obj-1", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-38", 0 ],
+                    "order": 1,
+                    "source": [ "obj-1", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-5", 0 ],
+                    "order": 0,
+                    "source": [ "obj-1", 0 ]
+                }
+            },
+            {
+                "patchline": {
                     "destination": [ "obj-26", 0 ],
                     "order": 0,
                     "source": [ "obj-10", 0 ]
@@ -456,6 +502,12 @@
                     "destination": [ "obj-3", 0 ],
                     "order": 1,
                     "source": [ "obj-10", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-14", 0 ],
+                    "source": [ "obj-11", 0 ]
                 }
             },
             {
@@ -685,7 +737,15 @@
             },
             {
                 "patchline": {
+                    "destination": [ "obj-11", 0 ],
+                    "order": 1,
+                    "source": [ "obj-38", 0 ]
+                }
+            },
+            {
+                "patchline": {
                     "destination": [ "obj-14", 0 ],
+                    "order": 0,
                     "source": [ "obj-38", 0 ]
                 }
             },
