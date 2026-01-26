@@ -330,34 +330,4 @@ void loop() {
   Udp.endPacket();
   tof2_msg.empty();
 
-
-
-  // OSCMessage apds_msg("/player1/apds/");
-  // apds_msg.add(r);
-  // apds_msg.add(g);
-  // apds_msg.add(b);
-  // apds_msg.add(c);
-  // Udp.beginPacket(IP, LOCALPORT);
-  // apds_msg.send(Udp);
-  // Udp.endPacket();
-  // apds_msg.empty();
-
-  // OSCMessage tof1_msg("/player1/tof1/");
-  // tof1_msg.add(results1.range_status);
-  // tof1_msg.add(results1.distance_mm);
-  // Udp.beginPacket(IP, LOCALPORT);
-  // tof1_msg.send(Udp);
-  // Udp.endPacket();
-  // tof1_msg.empty();
-
-  // OSCMessage tof2_msg("/player1/tof2/");
-  // tof2_msg.add(results2.range_status);
-  // tof2_msg.add(results2.distance_mm);
-  // Udp.beginPacket(IP, LOCALPORT);
-  // tof2_msg.send(Udp);
-  // Udp.endPacket();
-  // tof2_msg.empty();
-
-  // delay(10);
-
 }

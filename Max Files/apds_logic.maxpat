@@ -9,8 +9,20 @@
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 4402.0, 286.0, 1000.0, 780.0 ],
+        "rect": [ 3049.0, 508.0, 1000.0, 780.0 ],
         "boxes": [
+            {
+                "box": {
+                    "comment": "",
+                    "id": "obj-3",
+                    "index": 0,
+                    "maxclass": "inlet",
+                    "numinlets": 0,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "patching_rect": [ 246.0, 62.0, 30.0, 30.0 ]
+                }
+            },
             {
                 "box": {
                     "id": "obj-34",
@@ -106,11 +118,11 @@
                 "box": {
                     "id": "obj-86",
                     "maxclass": "newobj",
-                    "numinlets": 1,
+                    "numinlets": 2,
                     "numoutlets": 2,
                     "outlettype": [ "", "" ],
-                    "patching_rect": [ 103.0, 133.0, 166.0, 22.0 ],
-                    "text": "if $i1 > 500 then b else out2 b"
+                    "patching_rect": [ 103.0, 133.0, 162.0, 22.0 ],
+                    "text": "if $i1 > $i2 then b else out2 b"
                 }
             }
         ],
@@ -137,6 +149,12 @@
                 "patchline": {
                     "destination": [ "obj-123", 0 ],
                     "source": [ "obj-147", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-86", 1 ],
+                    "source": [ "obj-3", 0 ]
                 }
             },
             {
