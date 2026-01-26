@@ -234,12 +234,10 @@ void loop() {
 
   tcaselect(mpu_TCA_ADDR);
   mpu.getEvent(&a, &rot, &temp);
-  Serial.print("accel: ")
-  Serial.println(a);
+  Serial.print("accel: ");
+  Serial.println(a.acceleration.x);
   Serial.print("rotation: ");
-  Serial.println(rot);
-  Serial.println("temp: ")
-  Serial.println(temp)
+  Serial.println(rot.gyro.x);
 
   Ax = a.acceleration.x / 9.81;
   Ay = a.acceleration.y / 9.81;
@@ -269,7 +267,7 @@ void loop() {
   tcaselect(apds_TCA_ADDR);
   apds.getColorData(&r, &g, &b, &c);
   Serial.print("Clear Color Data: ");
-  Serial.println(w);
+  Serial.println(c);
 
   tcaselect(tof1_TCA_ADDR);
   do {
@@ -285,8 +283,8 @@ void loop() {
 
   // Lowpass filter for TOF
   tof1FilteredValue = tof1Alpha * results1.distance_mm + (1 - tof1Alpha) * tof1FilteredValue;
-  serial.print("tof1: ");
-  serial.println(tof1FilteredValue);
+  Serial.print("tof1: ");
+  Serial.println(tof1FilteredValue);
 
 
   tcaselect(tof2_TCA_ADDR);
@@ -303,8 +301,8 @@ void loop() {
 
   // Lowpass filter for TOF
   tof2FilteredValue = tof2Alpha * results2.distance_mm + (1 - tof2Alpha) * tof2FilteredValue;
-  serial.print("tof2: ");
-  serial.println(tof2FilteredValue);
+  Serial.print("tof2: ");
+  Serial.println(tof2FilteredValue);
 
   // Dispatch data to Max
 
