@@ -258,35 +258,80 @@ void loop() {
   tcaselect(apds_TCA_ADDR);
   apds.getColorData(&r, &g, &b, &c);
 
- tcaselect(tof1_TCA_ADDR);
-  do {
-    status1 = sensor_vl53l4cd_sat_1.VL53L4CD_CheckForDataReady(&NewDataReady);
-  } while (!NewDataReady);
+  tcaselect(tof1_TCA_ADDR);
+  uint32_t t0 = millis();
+  NewDataReady = 0;
+  status1 = 0;
 
-  if ((!status1) && (NewDataReady != 0)) {
-    // (Mandatory) Clear HW interrupt to restart measurements
-    sensor_vl53l4cd_sat_1.VL53L4CD_ClearInterrupt();
-    // Read measured distance. RangeStatus = 0 means valid data
-    sensor_vl53l4cd_sat_1.VL53L4CD_GetResult(&results1);
+  while (!NewDataReady) {
+    status1 = sensor_vl53l4cd_sat_1.VL53L4CD_CheckForDataReady(&NewDataReady);
+
+    // Bail if sensor errors
+    if (status1 != 0) {
+      break;
+    }
+
+    // Bail if sensor takes too long
+    if (millis() - t0 > 50) {   // 50 ms is conservative
+      Serial.println("VL53 #1 timeout");
+      break;
+    }
+
+    delay(1);
   }
 
-  // Lowpass filter for TOF
+  if ((status1 == 0) && (NewDataReady != 0)) {
+    sensor_vl53l4cd_sat_1.VL53L4CD_ClearInterrupt();
+    sensor_vl53l4cd_sat_1.VL53L4CD_GetResult(&results1);
+  } else {
+    // Recovery path
+    sensor_vl53l4cd_sat_1.VL53L4CD_StopRanging();
+    delay(2);
+    sensor_vl53l4cd_sat_1.VL53L4CD_StartRanging();
+  }
+
+  // Lowpass filter for TOF1
   tof1FilteredValue = tof1Alpha * results1.distance_mm + (1 - tof1Alpha) * tof1FilteredValue;
+  Serial.print("tof1: ");
+  Serial.println(tof1FilteredValue);
 
   tcaselect(tof2_TCA_ADDR);
-  do {
-    status2 = sensor_vl53l4cd_sat_2.VL53L4CD_CheckForDataReady(&NewDataReady);
-  } while (!NewDataReady);
 
-  if ((!status2) && (NewDataReady != 0)) {
-    // (Mandatory) Clear HW interrupt to restart measurements
+  t0 = millis();
+  NewDataReady = 0;
+  status2 = 0;
+
+  while (!NewDataReady) {
+    status2 = sensor_vl53l4cd_sat_2.VL53L4CD_CheckForDataReady(&NewDataReady);
+
+    // Bail if sensor errors
+    if (status2 != 0) {
+      break;
+    }
+
+    // Bail if sensor takes too long
+    if (millis() - t0 > 50) {   // 50 ms is conservative
+      Serial.println("VL53 #2 timeout");
+      break;
+    }
+
+    delay(1);
+  }
+
+  if ((status2 == 0) && (NewDataReady != 0)) {
     sensor_vl53l4cd_sat_2.VL53L4CD_ClearInterrupt();
-    // Read measured distance. RangeStatus = 0 means valid data
     sensor_vl53l4cd_sat_2.VL53L4CD_GetResult(&results2);
+  } else {
+    // Recovery path
+    sensor_vl53l4cd_sat_2.VL53L4CD_StopRanging();
+    delay(2);
+    sensor_vl53l4cd_sat_2.VL53L4CD_StartRanging();
   }
 
   // Lowpass filter for TOF
   tof2FilteredValue = tof2Alpha * results2.distance_mm + (1 - tof2Alpha) * tof2FilteredValue;
+  Serial.print("tof2: ");
+  Serial.println(tof2FilteredValue);
 
   // Dispatch data to Max
 
