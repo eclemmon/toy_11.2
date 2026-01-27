@@ -201,7 +201,7 @@ void setup() {
   sensor_vl53l4cd_sat_1.begin();
   sensor_vl53l4cd_sat_1.VL53L4CD_Off();
   sensor_vl53l4cd_sat_1.InitSensor();
-  sensor_vl53l4cd_sat_1.VL53L4CD_SetRangeTiming(10, 0);
+  sensor_vl53l4cd_sat_1.VL53L4CD_SetRangeTiming(20, 0);
   sensor_vl53l4cd_sat_1.VL53L4CD_StartRanging();
 
   error_msg.add("TOF Sensor 1 initialized!");
@@ -215,7 +215,7 @@ void setup() {
   sensor_vl53l4cd_sat_2.begin();
   sensor_vl53l4cd_sat_2.VL53L4CD_Off();
   sensor_vl53l4cd_sat_2.InitSensor();
-  sensor_vl53l4cd_sat_2.VL53L4CD_SetRangeTiming(10, 0);
+  sensor_vl53l4cd_sat_2.VL53L4CD_SetRangeTiming(20, 0);
   sensor_vl53l4cd_sat_2.VL53L4CD_StartRanging();
 
   error_msg.add("TOF Sensor 2 initialized!");
@@ -270,79 +270,74 @@ void loop() {
   Serial.println(c);
 
   tcaselect(tof1_TCA_ADDR);
-uint32_t t0 = millis();
-NewDataReady = 0;
-status1 = 0;
+  uint32_t t0 = millis();
+  NewDataReady = 0;
+  status1 = 0;
 
-while (!NewDataReady) {
-  status1 = sensor_vl53l4cd_sat_1.VL53L4CD_CheckForDataReady(&NewDataReady);
+  while (!NewDataReady) {
+    status1 = sensor_vl53l4cd_sat_1.VL53L4CD_CheckForDataReady(&NewDataReady);
 
-  // Bail if sensor errors
-  if (status1 != 0) {
-    break;
+    // Bail if sensor errors
+    if (status1 != 0) {
+      break;
+    }
+
+    // Bail if sensor takes too long
+    if (millis() - t0 > 50) {   // 50 ms is conservative
+      Serial.println("VL53 #1 timeout");
+      break;
+    }
+
+    delay(1);
   }
 
-  // Bail if sensor takes too long
-  if (millis() - t0 > 50) {   // 50 ms is conservative
-    Serial.println("VL53 #1 timeout");
-    break;
+  if ((status1 == 0) && (NewDataReady != 0)) {
+    sensor_vl53l4cd_sat_1.VL53L4CD_ClearInterrupt();
+    sensor_vl53l4cd_sat_1.VL53L4CD_GetResult(&results1);
+  } else {
+    // Recovery path
+    sensor_vl53l4cd_sat_1.VL53L4CD_StopRanging();
+    delay(2);
+    sensor_vl53l4cd_sat_1.VL53L4CD_StartRanging();
   }
-
-  delay(1);
-}
-
-if ((status1 == 0) && (NewDataReady != 0)) {
-  sensor_vl53l4cd_sat_1.VL53L4CD_ClearInterrupt();
-  sensor_vl53l4cd_sat_1.VL53L4CD_GetResult(&results1);
-} else {
-  // Recovery path
-  sensor_vl53l4cd_sat_1.VL53L4CD_StopRanging();
-  delay(2);
-  sensor_vl53l4cd_sat_1.VL53L4CD_StartRanging();
-}
 
   // Lowpass filter for TOF
   tof1FilteredValue = tof1Alpha * results1.distance_mm + (1 - tof1Alpha) * tof1FilteredValue;
   Serial.print("tof1: ");
   Serial.println(tof1FilteredValue);
 
+  tcaselect(tof2_TCA_ADDR);
 
-sensor_vl53l4cd_sat_1.VL53L4CD_StopRanging();
-delay(2);
-tcaselect(tof2_TCA_ADDR);
-sensor_vl53l4cd_sat_2.VL53L4CD_StartRanging();
+  t0 = millis();
+  NewDataReady = 0;
+  status2 = 0;
 
+  while (!NewDataReady) {
+    status2 = sensor_vl53l4cd_sat_2.VL53L4CD_CheckForDataReady(&NewDataReady);
 
-t0 = millis();
-NewDataReady = 0;
-status2 = 0;
+    // Bail if sensor errors
+    if (status2 != 0) {
+      break;
+    }
 
-while (!NewDataReady) {
-  status1 = sensor_vl53l4cd_sat_2.VL53L4CD_CheckForDataReady(&NewDataReady);
+    // Bail if sensor takes too long
+    if (millis() - t0 > 50) {   // 50 ms is conservative
+      Serial.println("VL53 #2 timeout");
+      break;
+    }
 
-  // Bail if sensor errors
-  if (status2 != 0) {
-    break;
+    delay(1);
   }
 
-  // Bail if sensor takes too long
-  if (millis() - t0 > 50) {   // 50 ms is conservative
-    Serial.println("VL53 #2 timeout");
-    break;
+  if ((status2 == 0) && (NewDataReady != 0)) {
+    sensor_vl53l4cd_sat_2.VL53L4CD_ClearInterrupt();
+    sensor_vl53l4cd_sat_2.VL53L4CD_GetResult(&results2);
+  } else {
+    // Recovery path
+    sensor_vl53l4cd_sat_2.VL53L4CD_StopRanging();
+    delay(2);
+    sensor_vl53l4cd_sat_2.VL53L4CD_StartRanging();
   }
-
-  delay(1);
-}
-
-if ((status2 == 0) && (NewDataReady != 0)) {
-  sensor_vl53l4cd_sat_2.VL53L4CD_ClearInterrupt();
-  sensor_vl53l4cd_sat_2.VL53L4CD_GetResult(&results2);
-} else {
-  // Recovery path
-  sensor_vl53l4cd_sat_2.VL53L4CD_StopRanging();
-  delay(2);
-  sensor_vl53l4cd_sat_2.VL53L4CD_StartRanging();
-}
 
   // Lowpass filter for TOF
   tof2FilteredValue = tof2Alpha * results2.distance_mm + (1 - tof2Alpha) * tof2FilteredValue;
