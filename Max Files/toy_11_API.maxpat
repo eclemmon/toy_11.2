@@ -9,8 +9,63 @@
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 551.0, 393.0, 1000.0, 780.0 ],
+        "rect": [ 303.0, 681.0, 1000.0, 780.0 ],
         "boxes": [
+            {
+                "box": {
+                    "id": "obj-13",
+                    "maxclass": "toggle",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [ "int" ],
+                    "parameter_enable": 0,
+                    "patching_rect": [ 209.0, 68.0, 24.0, 24.0 ]
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-11",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "patching_rect": [ 338.0, 69.0, 48.0, 22.0 ],
+                    "text": "115200"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-9",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "patching_rect": [ 295.0, 69.0, 39.0, 22.0 ],
+                    "text": "port c"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-7",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "patching_rect": [ 251.0, 69.0, 32.0, 22.0 ],
+                    "text": "print"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-1",
+                    "maxclass": "newobj",
+                    "numinlets": 4,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "patching_rect": [ 209.0, 98.0, 148.0, 22.0 ],
+                    "text": "toy_11_serial_mode_input"
+                }
+            },
             {
                 "box": {
                     "id": "obj-3",
@@ -27,7 +82,8 @@
                             "modernui": 1
                         },
                         "classnamespace": "box",
-                        "rect": [ 4401.0, 463.0, 1002.0, 755.0 ],
+                        "rect": [ 2916.0, 478.0, 1002.0, 755.0 ],
+                        "visible": 1,
                         "boxes": [
                             {
                                 "box": {
@@ -2226,7 +2282,7 @@
                             }
                         ]
                     },
-                    "patching_rect": [ 395.0, 124.0, 79.0, 22.0 ],
+                    "patching_rect": [ 393.0, 180.0, 79.0, 22.0 ],
                     "text": "p debug-data"
                 }
             },
@@ -2247,7 +2303,6 @@
                         },
                         "classnamespace": "box",
                         "rect": [ 2817.0, 437.0, 1000.0, 755.0 ],
-                        "visible": 1,
                         "boxes": [
                             {
                                 "box": {
@@ -4480,7 +4535,7 @@
                             }
                         ]
                     },
-                    "patching_rect": [ 296.0, 159.0, 85.0, 22.0 ],
+                    "patching_rect": [ 294.0, 215.0, 85.0, 22.0 ],
                     "text": "p player6-data"
                 }
             },
@@ -6733,7 +6788,7 @@
                             }
                         ]
                     },
-                    "patching_rect": [ 200.0, 159.0, 85.0, 22.0 ],
+                    "patching_rect": [ 198.0, 215.0, 85.0, 22.0 ],
                     "text": "p player5-data"
                 }
             },
@@ -9012,7 +9067,7 @@
                             }
                         ]
                     },
-                    "patching_rect": [ 104.0, 159.0, 85.0, 22.0 ],
+                    "patching_rect": [ 102.0, 215.0, 85.0, 22.0 ],
                     "text": "p player4-data"
                 }
             },
@@ -11459,7 +11514,7 @@
                             }
                         ]
                     },
-                    "patching_rect": [ 296.0, 124.0, 85.0, 22.0 ],
+                    "patching_rect": [ 294.0, 180.0, 85.0, 22.0 ],
                     "text": "p player3-data"
                 }
             },
@@ -13906,7 +13961,7 @@
                             }
                         ]
                     },
-                    "patching_rect": [ 200.0, 125.0, 85.0, 22.0 ],
+                    "patching_rect": [ 198.0, 181.0, 85.0, 22.0 ],
                     "text": "p player2-data"
                 }
             },
@@ -16359,7 +16414,7 @@
                             }
                         ]
                     },
-                    "patching_rect": [ 104.0, 125.0, 85.0, 22.0 ],
+                    "patching_rect": [ 102.0, 181.0, 85.0, 22.0 ],
                     "text": "p player1-data"
                 }
             },
@@ -16370,7 +16425,7 @@
                     "numinlets": 1,
                     "numoutlets": 3,
                     "outlettype": [ "", "", "OSCTimeTag" ],
-                    "patching_rect": [ 42.0, 75.0, 111.0, 22.0 ],
+                    "patching_rect": [ 40.0, 131.0, 111.0, 22.0 ],
                     "text": "OpenSoundControl"
                 }
             },
@@ -16381,12 +16436,30 @@
                     "numinlets": 1,
                     "numoutlets": 1,
                     "outlettype": [ "" ],
-                    "patching_rect": [ 42.0, 42.0, 142.0, 22.0 ],
+                    "patching_rect": [ 40.0, 98.0, 142.0, 22.0 ],
                     "text": "udpreceive 8000 CNMAT"
                 }
             }
         ],
         "lines": [
+            {
+                "patchline": {
+                    "destination": [ "obj-4", 0 ],
+                    "source": [ "obj-1", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-1", 3 ],
+                    "source": [ "obj-11", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-1", 0 ],
+                    "source": [ "obj-13", 0 ]
+                }
+            },
             {
                 "patchline": {
                     "destination": [ "obj-4", 0 ],
@@ -16403,7 +16476,7 @@
             {
                 "patchline": {
                     "destination": [ "obj-63", 0 ],
-                    "midpoints": [ 97.5, 111.02920132875443, 113.5, 111.02920132875443 ],
+                    "midpoints": [ 95.5, 167.02920132875443, 111.5, 167.02920132875443 ],
                     "order": 6,
                     "source": [ "obj-4", 1 ]
                 }
@@ -16411,7 +16484,7 @@
             {
                 "patchline": {
                     "destination": [ "obj-64", 0 ],
-                    "midpoints": [ 97.5, 111.02920132875443, 209.5, 111.02920132875443 ],
+                    "midpoints": [ 95.5, 167.02920132875443, 207.5, 167.02920132875443 ],
                     "order": 4,
                     "source": [ "obj-4", 1 ]
                 }
@@ -16419,7 +16492,7 @@
             {
                 "patchline": {
                     "destination": [ "obj-72", 0 ],
-                    "midpoints": [ 97.5, 111.02920132875443, 305.5, 111.02920132875443 ],
+                    "midpoints": [ 95.5, 167.02920132875443, 303.5, 167.02920132875443 ],
                     "order": 2,
                     "source": [ "obj-4", 1 ]
                 }
@@ -16427,7 +16500,7 @@
             {
                 "patchline": {
                     "destination": [ "obj-73", 0 ],
-                    "midpoints": [ 97.5, 111.02920132875443, 98.22570706461556, 111.02920132875443, 98.22570706461556, 153.02920132875443, 113.5, 153.02920132875443 ],
+                    "midpoints": [ 95.5, 167.02920132875443, 96.22570706461556, 167.02920132875443, 96.22570706461556, 209.02920132875443, 111.5, 209.02920132875443 ],
                     "order": 5,
                     "source": [ "obj-4", 1 ]
                 }
@@ -16435,7 +16508,7 @@
             {
                 "patchline": {
                     "destination": [ "obj-74", 0 ],
-                    "midpoints": [ 97.5, 111.02920132875443, 196.5, 111.02920132875443, 196.5, 150.02920132875443, 209.5, 150.02920132875443 ],
+                    "midpoints": [ 95.5, 167.02920132875443, 194.5, 167.02920132875443, 194.5, 206.02920132875443, 207.5, 206.02920132875443 ],
                     "order": 3,
                     "source": [ "obj-4", 1 ]
                 }
@@ -16443,11 +16516,24 @@
             {
                 "patchline": {
                     "destination": [ "obj-75", 0 ],
-                    "midpoints": [ 97.5, 111.02920132875443, 291.53250453504734, 111.02920132875443, 291.53250453504734, 150.02920132875443, 305.5, 150.02920132875443 ],
+                    "midpoints": [ 95.5, 167.02920132875443, 289.53250453504734, 167.02920132875443, 289.53250453504734, 206.02920132875443, 303.5, 206.02920132875443 ],
                     "order": 1,
                     "source": [ "obj-4", 1 ]
                 }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-1", 1 ],
+                    "source": [ "obj-7", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-1", 2 ],
+                    "source": [ "obj-9", 0 ]
+                }
             }
-        ]
+        ],
+        "autosave": 0
     }
 }
