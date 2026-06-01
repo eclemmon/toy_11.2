@@ -1,7 +1,4 @@
 Adafruit_MPU6050 mpu6050_setup(Adafruit_MPU6050 sensor, WiFiUDP Udp, IPAddress ipaddress, int localPort) {
-  // Starting up MPU6050 Message Dispatch
-  // sendOscError(Udp, ipaddress, localPort, 1);
-
   // Start up the MPU6050
   if (!sensor.begin()) {
     // If the sensor does not start up, dispatch message with error.
@@ -17,7 +14,6 @@ Adafruit_MPU6050 mpu6050_setup(Adafruit_MPU6050 sensor, WiFiUDP Udp, IPAddress i
   mpu.setFilterBandwidth(MPU6050_BAND_21_HZ);
 
   return sensor;
-
 }
 
 void apds_setup(Adafruit_APDS9960 apds, WiFiUDP Udp, IPAddress ipaddress, int localPort) {

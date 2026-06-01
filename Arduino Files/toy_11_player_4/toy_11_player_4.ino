@@ -1,6 +1,6 @@
 /*
 ------------------------
-TOY 11.2.1 PLAYER 4 FILE
+TOY 11.2.1 DEBUG FILE
 ------------------------
 */
 
@@ -9,26 +9,30 @@ TOY 11.2.1 PLAYER 4 FILE
 #include <WiFiS3.h>
 #include "secrets.h" 
 #include <OSCMessage.h>
+#include <OSCBoards.h>
 #include <vl53l4cd_class.h>
 #include <Adafruit_MPU6050.h>
 #include <Adafruit_Sensor.h>
 #include <Wire.h>
 #include <Adafruit_APDS9960.h>
+#include "osc_paths.h"
+#include <SLIPEncodedSerial.h>
+#include "osc_management.h"
+
 
 /* Globals ------------------------------------------------------------------*/
 
 // Communication Globals
 #define DEV_I2C Wire1
-#define SerialPort Serial
+// #define SerialPort Serial
 #define TCAADDR 0x70
 
 // WIFI Globals
 char ssid[] = SECRET_SSID;          // your network SSID (name)
 char pass[] = SECRET_PASS;          // your network password (use for WPA, or use as key for WEP)
-// char oscAddress[10] = PLAYER_ADDR;  // Allocated some memory and add your player osc root to it.
+int playerNo = PLAYER_NO;  // Allocated some memory and add your player osc root to it.
 WiFiUDP Udp;                        // WiFi UDP Object
 IPAddress IP;                       // Construct IP Object
-// IPAddress IP(192, 168, 0, 107);     
 int status = WL_NO_MODULE;
 
 // Adafruit MPU6050 Accelerometer
@@ -37,12 +41,7 @@ int mpu_TCA_ADDR = MPU6050_TCA_ADDR;
 sensors_event_t a, rot, temp;
 
 // Accelerometer Storage vars
-float Ax;
-float Ay;
-float Az;
-float Gx;
-float Gy;
-float Gz;
+float Ax, Ay, Az, Gx, Gy, Gz;
 
 float rollA = 0;
 float pitchA = 0;
@@ -51,14 +50,7 @@ float pitchG = 0;
 float yawG = 0;
 
 // Lowpass filter Variables
-float AxRaw;
-float AyRaw;
-float AzRaw;
-float rollRaw;
-float pitchRaw;
-float pitchComp;
-float rollComp;
-float yawComp;
+float AxRaw, AyRaw, AzRaw, rollRaw, pitchRaw, pitchComp, rollComp, yawComp;
 
 // MPU Accelerometer Callibration
 float xMax = X_MAX;
@@ -81,10 +73,9 @@ float deltaPitch = 0;
 float deltaYaw = 0;
 
 // MPU Gyroscope Callibration
-float gXOffset;
-float gYOffset;
-float gZOffset;
+float gXOffset, gYOffset, gZOffset;
 
+// MPU Gyroscope Filter Info
 int tStart = millis();
 
 // APDS9960 Light Sensor
@@ -101,8 +92,12 @@ VL53L4CD sensor_vl53l4cd_sat_2(&DEV_I2C, 0);
 int tof2_TCA_ADDR = TOF2_TCA_ADDR;
 float tof2Alpha = 0.9;
 int tof2FilteredValue = 0;
+
+// Global TOF DData Storage
 VL53L4CD_Result_t results1, results2;
 uint8_t status1, status2;
+
+/* Setup ------------------------------------------------------------------*/
 
 void setup() {
   // put your setup code here, to run once:
@@ -111,35 +106,32 @@ void setup() {
   DEV_I2C.setClock(100000);
   DEV_I2C.setWireTimeout(3000, true);
 
+  // Build all the OSC paths according to which player is selected.
+  buildOscPaths(PLAYER_NO);
 
   while (!Serial) {
     delay(20); // wait for serial port to connect. Needed for native USB port only
   }
-  IP.fromString(DESTINATION_IP);                     // IP Address of data destination
+
+  initOSCSerial(115200); // Initialize the SLIPSerial to send OSC over
+  IP.fromString(DESTINATION_IP); // IP Address of data destination
 
   // Start up WiFi
   Udp = bootWiFi(status, SECRET_SSID, SECRET_PASS, Udp, LOCALPORT);
-  // OSC Messages
-  OSCMessage error_msg("/player4/error/");
 
-// Select the MPU 6050 and Boot
+  // OSC Messages
+  OSCMessage error_msg(getOscPath(STREAM_ERROR));
+
+  // Select the MPU 6050 and Boot
   tcaselect(mpu_TCA_ADDR);
   delay(10);
   if (!mpu.begin(MPU6050_I2CADDR_DEFAULT, &DEV_I2C)) {
-    error_msg.add("Failed to find MPU6050 chip");
-    Udp.beginPacket(IP, LOCALPORT);
-    error_msg.send(Udp);
-    Udp.endPacket();
-    error_msg.empty();
+    sendOSCString(Udp, IP, LOCALPORT, getOscPath(STREAM_ERROR), "Failed to find MPU6050 chip");
     while (1) {
       delay(10);
     }
   } else {
-    error_msg.add("MPU6050 Found!");
-    Udp.beginPacket(IP, LOCALPORT);
-    error_msg.send(Udp);
-    Udp.endPacket();
-    error_msg.empty();
+    sendOSCString(Udp, IP, LOCALPORT, getOscPath(STREAM_ERROR), "MPU6050 Found!");
   }
 
   // MPU 6050 Settings
@@ -147,46 +139,21 @@ void setup() {
   mpu.setGyroRange(MPU6050_RANGE_2000_DEG);
   mpu.setFilterBandwidth(MPU6050_BAND_21_HZ);
 
-  error_msg.add("MPU6050 Booted!");
-  Udp.beginPacket(IP, LOCALPORT);
-  error_msg.send(Udp);
-  Udp.endPacket();
-  error_msg.empty();
-
-  error_msg.add("Callibrating Gyro, keep the gyro stationary");
-  Udp.beginPacket(IP, LOCALPORT);
-  error_msg.send(Udp);
-  Udp.endPacket();
-  error_msg.empty();
+  sendOSCString(Udp, IP, LOCALPORT, getOscPath(STREAM_ERROR), "MPU6050 Booted!");
+  
+  sendOSCString(Udp, IP, LOCALPORT, getOscPath(STREAM_ERROR), "Callibrating Gyro, keep the gyro stationary");
 
   calibrateGyro();
 
-  error_msg.add("Gyro callibrated, adjusted offsets are:");
-  error_msg.add("x-offset:");
-  error_msg.add(gXOffset);
-  error_msg.add("y-offset:");
-  error_msg.add(gYOffset);
-  error_msg.add("z-offset:");
-  error_msg.add(gZOffset);
-  Udp.beginPacket(IP, LOCALPORT);
-  error_msg.send(Udp);
-  Udp.endPacket();
-  error_msg.empty();
+  sendOSCString(Udp, IP, LOCALPORT, getOscPath(STREAM_ERROR), "Gyro callibrated");
 
+  // Select the APDS9960 and Boot
   tcaselect(apds_TCA_ADDR);
   delay(10);
-  if(!apds.begin(5, APDS9960_AGAIN_4X, APDS9960_ADDRESS, &DEV_I2C)){
-    error_msg.add("Failed to initialize APDS!");
-    Udp.beginPacket(IP, LOCALPORT);
-    error_msg.send(Udp);
-    Udp.endPacket();
-    error_msg.empty();
+  if(!apds.begin(5, APDS9960_AGAIN_4X, APDS9960_ADDRESS, &DEV_I2C)) {
+    sendOSCString(Udp, IP, LOCALPORT, getOscPath(STREAM_ERROR), "Failed to initialize APDS!");
   } else {
-    error_msg.add("APDS initialized!");
-    Udp.beginPacket(IP, LOCALPORT);
-    error_msg.send(Udp);
-    Udp.endPacket();
-    error_msg.empty();
+    sendOSCString(Udp, IP, LOCALPORT, getOscPath(STREAM_ERROR), "APDS initialized!");
   }
 
   //enable color sensing mode
@@ -200,11 +167,7 @@ void setup() {
   sensor_vl53l4cd_sat_1.VL53L4CD_SetRangeTiming(10, 0);
   sensor_vl53l4cd_sat_1.VL53L4CD_StartRanging();
 
-  error_msg.add("TOF Sensor 1 initialized!");
-  Udp.beginPacket(IP, LOCALPORT);
-  error_msg.send(Udp);
-  Udp.endPacket();
-  error_msg.empty();
+  sendOSCString(Udp, IP, LOCALPORT, getOscPath(STREAM_ERROR), "TOF Sensor 1 initialized!");
 
   tcaselect(tof2_TCA_ADDR);
   delay(10);
@@ -214,20 +177,25 @@ void setup() {
   sensor_vl53l4cd_sat_2.VL53L4CD_SetRangeTiming(10, 0);
   sensor_vl53l4cd_sat_2.VL53L4CD_StartRanging();
 
-  error_msg.add("TOF Sensor 2 initialized!");
-  Udp.beginPacket(IP, LOCALPORT);
-  error_msg.send(Udp);
-  Udp.endPacket();
-  error_msg.empty();
+  sendOSCString(Udp, IP, LOCALPORT, getOscPath(STREAM_ERROR), "TOF Sensor 2 initialized!");
 
   delay(100);
 }
+
+/* Main Loop ------------------------------------------------------------------*/
 
 void loop() {
   uint8_t NewDataReady = 0;
 
   tcaselect(mpu_TCA_ADDR);
   mpu.getEvent(&a, &rot, &temp);
+
+  if (DEBUG_MODE) {
+    Serial.print("accel: ");
+    Serial.println(a.acceleration.x);
+    Serial.print("rotation: ");
+    Serial.println(rot.gyro.x);
+  }
 
   Ax = a.acceleration.x / 9.81;
   Ay = a.acceleration.y / 9.81;
@@ -256,6 +224,11 @@ void loop() {
 
   tcaselect(apds_TCA_ADDR);
   apds.getColorData(&r, &g, &b, &c);
+
+  if (DEBUG_MODE) {
+    Serial.print("Clear Color Data: ");
+    Serial.println(c);
+  }
 
   tcaselect(tof1_TCA_ADDR);
   uint32_t t0 = millis();
@@ -291,8 +264,11 @@ void loop() {
 
   // Lowpass filter for TOF
   tof1FilteredValue = tof1Alpha * results1.distance_mm + (1 - tof1Alpha) * tof1FilteredValue;
-  Serial.print("tof1: ");
-  Serial.println(tof1FilteredValue);
+
+  if (DEBUG_MODE) {
+    Serial.print("tof1: ");
+    Serial.println(tof1FilteredValue);
+  }
 
   tcaselect(tof2_TCA_ADDR);
 
@@ -329,49 +305,31 @@ void loop() {
 
   // Lowpass filter for TOF
   tof2FilteredValue = tof2Alpha * results2.distance_mm + (1 - tof2Alpha) * tof2FilteredValue;
-  Serial.print("tof2: ");
-  Serial.println(tof2FilteredValue);
+  if (DEBUG_MODE) {
+    Serial.print("tof2: ");
+    Serial.println(tof2FilteredValue);
+  }
 
-  // Dispatch data to Max
+  // // Dispatch data to Max
+  float mpuVals[] = {Ax, Ay, Az, rollComp, pitchComp, Gx, Gy, Gz};
+  float apdsVals[] = {r, g, b, c};
+  float tof1Vals[] = {results1.range_status, tof1FilteredValue};
+  float tof2Vals[] = {results2.range_status, tof2FilteredValue};
 
-  OSCMessage mpu_msg("/player4/mpu/");
-  mpu_msg.add(Ax);
-  mpu_msg.add(Ay);
-  mpu_msg.add(Az);
-  mpu_msg.add(rollComp);
-  mpu_msg.add(pitchComp);
-  mpu_msg.add(Gx);
-  mpu_msg.add(Gy);
-  mpu_msg.add(Gz);
-  Udp.beginPacket(IP, LOCALPORT);
-  mpu_msg.send(Udp);
-  Udp.endPacket();
-  mpu_msg.empty();
 
-  OSCMessage apds_msg("/player4/apds/");
-  apds_msg.add(r);
-  apds_msg.add(g);
-  apds_msg.add(b);
-  apds_msg.add(c);
-  Udp.beginPacket(IP, LOCALPORT);
-  apds_msg.send(Udp);
-  Udp.endPacket();
-  apds_msg.empty();
-
-  OSCMessage tof1_msg("/player4/tof1/");
-  tof1_msg.add(results1.range_status);
-  tof1_msg.add(tof1FilteredValue);
-  Udp.beginPacket(IP, LOCALPORT);
-  tof1_msg.send(Udp);
-  Udp.endPacket();
-  tof1_msg.empty();
-
-  OSCMessage tof2_msg("/player4/tof2/");
-  tof2_msg.add(results2.range_status);
-  tof2_msg.add(tof2FilteredValue);
-  Udp.beginPacket(IP, LOCALPORT);
-  tof2_msg.send(Udp);
-  Udp.endPacket();
-  tof2_msg.empty();
+  if (SERIAL_MODE) {
+    sendOSCSerial_MPU(mpuVals, 8);
+    sendOSCSerial_APDS(apdsVals, 4);
+    sendOSCSerial_TOF1(tof1Vals, 2);
+    sendOSCSerial_TOF2(tof2Vals, 2);
+  } else {
+    beginOSCBundle();
+    addOSC_MPU(mpuVals, 8);
+    addOSC_APDS(apdsVals, 4);
+    addOSC_TOF1(tof1Vals, 2);
+    addOSC_TOF2(tof2Vals, 2);
+    flushOSCBundle_WiFi(Udp, IP, LOCALPORT);
+  }
 
 }
+

@@ -9,7 +9,7 @@
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 303.0, 681.0, 1000.0, 780.0 ],
+        "rect": [ 303.0, 626.0, 1000.0, 780.0 ],
         "boxes": [
             {
                 "box": {
@@ -82,7 +82,7 @@
                             "modernui": 1
                         },
                         "classnamespace": "box",
-                        "rect": [ 2916.0, 478.0, 1002.0, 755.0 ],
+                        "rect": [ 940.0, 340.0, 1002.0, 755.0 ],
                         "visible": 1,
                         "boxes": [
                             {
@@ -16436,7 +16436,7 @@
                     "numinlets": 1,
                     "numoutlets": 1,
                     "outlettype": [ "" ],
-                    "patching_rect": [ 40.0, 98.0, 142.0, 22.0 ],
+                    "patching_rect": [ 13.0, 45.0, 142.0, 22.0 ],
                     "text": "udpreceive 8000 CNMAT"
                 }
             }

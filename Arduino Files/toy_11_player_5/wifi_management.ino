@@ -1,5 +1,4 @@
 void printWifiStatus() {
-
   // print the SSID of the network you're attached to:
   Serial.print(F("SSID: "));
   Serial.println(WiFi.SSID());
